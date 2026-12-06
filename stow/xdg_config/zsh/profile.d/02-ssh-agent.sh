@@ -37,14 +37,12 @@ if [[ "$OSTYPE" == darwin* ]]; then
             source "$SSH_AGENT_INFO_FILE" >/dev/null
         fi
 
+        # The agent outlives the login and any later session can reuse it,
+        # so keys expire after an hour and none are preloaded: ssh adds a key
+        # on first use (AddKeysToAgent in ~/.ssh/config).
         if [[ ! -S "$SSH_AUTH_SOCK" ]] || ! kill -0 "$SSH_AGENT_PID" 2>/dev/null; then
-            (umask 077; ssh-agent > "$SSH_AGENT_INFO_FILE")
+            (umask 077; ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE")
             source "$SSH_AGENT_INFO_FILE" >/dev/null
-
-            # Keys whose passphrase lives in the login Keychain load without a
-            # prompt; anything never added with `ssh-add --apple-use-keychain`
-            # still asks at connect time. A reused agent got them at its start.
-            ssh-add --apple-load-keychain >&/dev/null
         fi
     fi
 
