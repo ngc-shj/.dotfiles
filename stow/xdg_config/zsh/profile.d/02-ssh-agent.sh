@@ -38,10 +38,10 @@ if [[ "$OSTYPE" == darwin* ]]; then
         fi
 
         # The agent outlives the login and any later session can reuse it,
-        # so keys expire after an hour and none are preloaded: ssh adds a key
+        # so keys expire after 8h and none are preloaded: ssh adds a key
         # on first use (AddKeysToAgent in ~/.ssh/config).
         if [[ ! -S "$SSH_AUTH_SOCK" ]] || ! kill -0 "$SSH_AGENT_PID" 2>/dev/null; then
-            (umask 077; ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE")
+            (umask 077; ssh-agent -t 8h > "$SSH_AGENT_INFO_FILE")
             source "$SSH_AGENT_INFO_FILE" >/dev/null
         fi
     fi
@@ -55,7 +55,7 @@ if [[ "$OSTYPE" == linux* ]]; then
     # `ssh host zsh -lc cmd` hands stdout to the caller, which expects cmd's
     # output alone. The same goes for ssh-add's passphrase prompt, which a
     # non-interactive login has no one to answer. As on macOS, keys expire
-    # after an hour so a reused agent does not hold them indefinitely.
+    # after 8h so a reused agent does not hold them indefinitely.
     SSH_AGENT_INFO_FILE=~/.ssh/agent-info
 
     if [ -f "$SSH_AGENT_INFO_FILE" ]; then
@@ -63,12 +63,12 @@ if [[ "$OSTYPE" == linux* ]]; then
         ssh-add -l >&/dev/null
         if [ $? -eq 2 ]; then
             [[ -o interactive ]] && print -u2 "ssh-agent: restart"
-            (umask 077; ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE")
+            (umask 077; ssh-agent -t 8h > "$SSH_AGENT_INFO_FILE")
             source "$SSH_AGENT_INFO_FILE" >/dev/null
         fi
     else
         [[ -o interactive ]] && print -u2 "ssh-agent: start"
-        (umask 077; ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE")
+        (umask 077; ssh-agent -t 8h > "$SSH_AGENT_INFO_FILE")
         source "$SSH_AGENT_INFO_FILE" >/dev/null
     fi
 
