@@ -2,6 +2,7 @@
 
 setopt share_history
 setopt hist_ignore_space
+setopt extended_history
 
 [[ -d "$XDG_STATE_HOME"/zsh ]] || mkdir -p "$XDG_STATE_HOME"/zsh
 export HISTFILE="$XDG_STATE_HOME"/zsh/history
