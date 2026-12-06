@@ -54,7 +54,8 @@ if [[ "$OSTYPE" == linux* ]]; then
     # SSH Agent. Status goes to stderr and only in an interactive login:
     # `ssh host zsh -lc cmd` hands stdout to the caller, which expects cmd's
     # output alone. The same goes for ssh-add's passphrase prompt, which a
-    # non-interactive login has no one to answer.
+    # non-interactive login has no one to answer. As on macOS, keys expire
+    # after an hour so a reused agent does not hold them indefinitely.
     SSH_AGENT_INFO_FILE=~/.ssh/agent-info
 
     if [ -f "$SSH_AGENT_INFO_FILE" ]; then
@@ -62,12 +63,12 @@ if [[ "$OSTYPE" == linux* ]]; then
         ssh-add -l >&/dev/null
         if [ $? -eq 2 ]; then
             [[ -o interactive ]] && print -u2 "ssh-agent: restart"
-            ssh-agent > "$SSH_AGENT_INFO_FILE"
+            ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE"
             source "$SSH_AGENT_INFO_FILE" >/dev/null
         fi
     else
         [[ -o interactive ]] && print -u2 "ssh-agent: start"
-        ssh-agent > "$SSH_AGENT_INFO_FILE"
+        ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE"
         source "$SSH_AGENT_INFO_FILE" >/dev/null
     fi
 
