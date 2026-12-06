@@ -63,12 +63,12 @@ if [[ "$OSTYPE" == linux* ]]; then
         ssh-add -l >&/dev/null
         if [ $? -eq 2 ]; then
             [[ -o interactive ]] && print -u2 "ssh-agent: restart"
-            ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE"
+            (umask 077; ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE")
             source "$SSH_AGENT_INFO_FILE" >/dev/null
         fi
     else
         [[ -o interactive ]] && print -u2 "ssh-agent: start"
-        ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE"
+        (umask 077; ssh-agent -t 1h > "$SSH_AGENT_INFO_FILE")
         source "$SSH_AGENT_INFO_FILE" >/dev/null
     fi
 
